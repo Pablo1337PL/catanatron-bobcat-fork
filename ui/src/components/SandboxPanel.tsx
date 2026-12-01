@@ -12,6 +12,7 @@ import {
   importGame,
   postAction,
   setForcedRandom,
+  setPerspective,
 } from "../utils/apiClient";
 import { playerKey } from "../utils/stateUtils";
 import type { Color, DevelopmentCard, ResourceCard } from "../utils/api.types";
@@ -83,6 +84,8 @@ export default function SandboxPanel() {
       inPlace: false,
       playBothSides: true,
     });
+    setPerspective(null);
+    dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: null });
     dispatch({ type: ACTIONS.SET_VIEWED_STATE, data: null });
     dispatch({ type: ACTIONS.SET_GAME_STATE, data: branched });
     enqueueSnackbar(`Branched variation at move ${targetIdx}`, {

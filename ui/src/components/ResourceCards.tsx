@@ -1,16 +1,56 @@
-import { Paper } from "@mui/material";
-import { type PlayerState } from "../utils/api.types";
-import { type Card } from "../utils/api.types";
+import { type Card, type PlayerState } from "../utils/api.types";
 
-// TODO - do we need to split the SCSS for this component?
+import woodCard from "../assets/cards/card_wood.svg";
+import brickCard from "../assets/cards/card_brick.svg";
+import sheepCard from "../assets/cards/card_sheep.svg";
+import wheatCard from "../assets/cards/card_wheat.svg";
+import oreCard from "../assets/cards/card_ore.svg";
+import knightCard from "../assets/cards/card_knight.svg";
+import monopolyCard from "../assets/cards/card_monopoly.svg";
+import plentyCard from "../assets/cards/card_year_of_plenty.svg";
+import roadBuildingCard from "../assets/cards/card_road_building.svg";
+import vpCard from "../assets/cards/card_victory_point.svg";
+import hiddenResCard from "../assets/cards/card_back_resource.svg";
+import hiddenDevCard from "../assets/cards/card_back_dev.svg";
+
 import "./PlayerStateBox.scss";
 
-export default function ResourceCards({ playerState, playerKey }: { playerState: PlayerState; playerKey: string }) {
+function CardBadge({
+  img,
+  count,
+  label,
+  title,
+  className,
+}: {
+  img: string;
+  count: number;
+  label: string;
+  title?: string;
+  className: string;
+}) {
+  return (
+    <div
+      className={`game-card ${className}`}
+      title={title ?? `${count} ${label}`}
+      aria-label={`${count} ${label}`}
+    >
+      <img src={img} alt={label} className="game-card__art" />
+      <span className="game-card__count">{count}</span>
+    </div>
+  );
+}
+
+export default function ResourceCards({
+  playerState,
+  playerKey,
+}: {
+  playerState: PlayerState;
+  playerKey: string;
+}) {
   const amount = (card: Card) => playerState[`${playerKey}_${card}_IN_HAND`];
   const developments =
     playerState[`${playerKey}_NUM_DEVELOPMENT_CARDS_IN_HAND`] ?? 0;
 
-  // Seen from another seat, this hand arrives as two counts instead of cards.
   if (amount("WOOD") === undefined) {
     return (
       <FaceDownCards
@@ -19,92 +59,96 @@ export default function ResourceCards({ playerState, playerKey }: { playerState:
       />
     );
   }
-  // A bot's development cards stay face down until the game is over.
   const developmentsHidden = amount("KNIGHT") === undefined;
 
   return (
     <div className="resource-cards" title="Resource Cards">
       {amount("WOOD") !== 0 && (
-        <div className="wood-cards center-text card">
-          <Paper>{amount("WOOD")}</Paper>
-        </div>
+        <CardBadge
+          img={woodCard}
+          count={amount("WOOD")}
+          label="Wood"
+          className="wood-cards"
+        />
       )}
       {amount("BRICK") !== 0 && (
-        <div className="brick-cards center-text card">
-          <Paper>{amount("BRICK")}</Paper>
-        </div>
+        <CardBadge
+          img={brickCard}
+          count={amount("BRICK")}
+          label="Brick"
+          className="brick-cards"
+        />
       )}
       {amount("SHEEP") !== 0 && (
-        <div className="sheep-cards center-text card">
-          <Paper>{amount("SHEEP")}</Paper>
-        </div>
+        <CardBadge
+          img={sheepCard}
+          count={amount("SHEEP")}
+          label="Sheep"
+          className="sheep-cards"
+        />
       )}
       {amount("WHEAT") !== 0 && (
-        <div className="wheat-cards center-text card">
-          <Paper>{amount("WHEAT")}</Paper>
-        </div>
+        <CardBadge
+          img={wheatCard}
+          count={amount("WHEAT")}
+          label="Wheat"
+          className="wheat-cards"
+        />
       )}
       {amount("ORE") !== 0 && (
-        <div className="ore-cards center-text card">
-          <Paper>{amount("ORE")}</Paper>
-        </div>
+        <CardBadge
+          img={oreCard}
+          count={amount("ORE")}
+          label="Ore"
+          className="ore-cards"
+        />
       )}
-      <div className="separator"></div>
+      <div className="separator" />
       {developmentsHidden && <FaceDownDevelopmentCards count={developments} />}
       {!developmentsHidden && amount("VICTORY_POINT") !== 0 && (
-        <div
-          className="dev-cards center-text card"
+        <CardBadge
+          img={vpCard}
+          count={amount("VICTORY_POINT")}
+          label="VP"
           title={amount("VICTORY_POINT") + " Victory Point Card(s)"}
-        >
-          <Paper>
-            <span>{amount("VICTORY_POINT")}</span>
-            <span>VP</span>
-          </Paper>
-        </div>
+          className="dev-cards"
+        />
       )}
       {!developmentsHidden && amount("KNIGHT") !== 0 && (
-        <div
-          className="dev-cards center-text card"
+        <CardBadge
+          img={knightCard}
+          count={amount("KNIGHT")}
+          label="KN"
           title={amount("KNIGHT") + " Knight Card(s)"}
-        >
-          <Paper>
-            <span>{amount("KNIGHT")}</span>
-            <span>KN</span>
-          </Paper>
-        </div>
+          className="dev-cards"
+        />
       )}
       {!developmentsHidden && amount("MONOPOLY") !== 0 && (
-        <div
-          className="dev-cards center-text card"
+        <CardBadge
+          img={monopolyCard}
+          count={amount("MONOPOLY")}
+          label="MO"
           title={amount("MONOPOLY") + " Monopoly Card(s)"}
-        >
-          <Paper>
-            <span>{amount("MONOPOLY")}</span>
-            <span>MO</span>
-          </Paper>
-        </div>
+          className="dev-cards"
+        />
       )}
       {!developmentsHidden && amount("YEAR_OF_PLENTY") !== 0 && (
-        <div
-          className="dev-cards center-text card"
+        <CardBadge
+          img={plentyCard}
+          count={amount("YEAR_OF_PLENTY")}
+          label="YP"
           title={amount("YEAR_OF_PLENTY") + " Year of Plenty Card(s)"}
-        >
-          <Paper>
-            <span>{amount("YEAR_OF_PLENTY")}</span>
-            <span>YP</span>
-          </Paper>
-        </div>
+          className="dev-cards"
+        />
       )}
       {!developmentsHidden && amount("ROAD_BUILDING") !== 0 && (
-        <div
-          className="dev-cards center-text card"
+        <CardBadge
+          img={roadBuildingCard}
+          count={amount("ROAD_BUILDING")}
+          label="RB"
           title={amount("ROAD_BUILDING") + " Road Building Card(s)"}
-        >
-          <Paper>
-            <span>{amount("ROAD_BUILDING")}</span>
-            <span>RB</span>
-          </Paper>
-        </div>
+          className="dev-cards"
+        />
       )}
     </div>
   );
@@ -120,12 +164,13 @@ function FaceDownCards({
   return (
     <div className="resource-cards" title="Resource Cards">
       {resources !== 0 && (
-        <div
-          className="hidden-cards center-text card"
+        <CardBadge
+          img={hiddenResCard}
+          count={resources}
+          label="Hidden Resource"
           title={resources + " Resource Card(s), face down"}
-        >
-          <Paper>{resources}</Paper>
-        </div>
+          className="hidden-cards"
+        />
       )}
       <FaceDownDevelopmentCards count={developments} />
     </div>
@@ -137,14 +182,12 @@ function FaceDownDevelopmentCards({ count }: { count: number }) {
     return null;
   }
   return (
-    <div
-      className="dev-cards center-text card"
+    <CardBadge
+      img={hiddenDevCard}
+      count={count}
+      label="DEV"
       title={count + " Development Card(s), face down"}
-    >
-      <Paper>
-        <span>{count}</span>
-        <span>DEV</span>
-      </Paper>
-    </div>
+      className="dev-cards"
+    />
   );
 }

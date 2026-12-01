@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <circle cx="60" cy="60" r="54" fill="#455a64" stroke="#cfd8dc" stroke-width="7"/>
+  <circle cx="60" cy="60" r="45" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5,4"/>
+  
+  <polygon points="36,62 54,33 70,62" fill="#b0bec5" stroke="#263238" stroke-width="2"/>
+  <polygon points="56,62 71,39 85,62" fill="#eceff1" stroke="#263238" stroke-width="2"/>
+
+  <rect x="26" y="68" width="68" height="28" rx="10" fill="#102538" stroke="#cfd8dc" stroke-width="2.5"/>
+  <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="21" fill="#ffffff">2:1</text>
+  <text x="60" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11" fill="#ffffff" letter-spacing="0.8">ORE</text>
+</svg>

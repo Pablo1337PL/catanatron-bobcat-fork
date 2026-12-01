@@ -8,7 +8,12 @@ import grainTile from "../assets/tile_wheat.svg";
 import lumberTile from "../assets/tile_wood.svg";
 import oreTile from "../assets/tile_ore.svg";
 import woolTile from "../assets/tile_sheep.svg";
-import maritimeTile from "../assets/tile_maritime.svg";
+import port3to1 from "../assets/ports/port_3to1.svg";
+import portWood from "../assets/ports/port_wood.svg";
+import portBrick from "../assets/ports/port_brick.svg";
+import portSheep from "../assets/ports/port_sheep.svg";
+import portWheat from "../assets/ports/port_wheat.svg";
+import portOre from "../assets/ports/port_ore.svg";
 import { SQRT3, tilePixelVector } from "../utils/coordinates";
 import {
   type Direction,
@@ -31,14 +36,14 @@ export function NumberToken({
 }: NumberTokenProps) {
   return (
     <Paper
-      elevation={3}
+      elevation={4}
       className={cn("number-token", className, {
         flashing: flashing,
         "number-token-red": number === 6 || number === 8,
       })}
       style={style}
     >
-      <div>{number}</div>
+      <div className="token-num">{number}</div>
       <div className="pips">{numberToPips(number)}</div>
     </Paper>
   );
@@ -74,61 +79,89 @@ const RESOURCES: { [K in ResourceCard]: string } = {
   WHEAT: grainTile,
 } as const;
 
-const calculatePortPosition = (
+const PORT_ICONS: { [K in ResourceCard]: string } = {
+  BRICK: portBrick,
+  SHEEP: portSheep,
+  ORE: portOre,
+  WOOD: portWood,
+  WHEAT: portWheat,
+} as const;
+
+type PierSpec = { angle: number; length: number };
+
+const EDGE_ANGLES_DEG: Record<Direction, number> = {
+  EAST: 0,
+  SOUTHEAST: 60,
+  SOUTHWEST: 120,
+  WEST: 180,
+  NORTHWEST: -120,
+  NORTHEAST: -60,
+  NORTH: -90,
+  SOUTH: 90,
+};
+
+const calculatePortGeometry = (
   direction: Direction,
   size: number
-): { x: number; y: number } => {
-  let x = 0;
-  let y = 0;
-  if (direction.includes("SOUTH")) {
-    y += size / 3;
-  } else if (direction.includes("NORTH")) {
-    y -= size / 3;
-  }
-  if (direction.includes("WEST")) {
-    x -= size / 4;
-    if (direction === "WEST") {
-      x = -size / 3;
-    }
-  } else if (direction.includes("EAST")) {
-    x += size / 4;
-    if (direction === "EAST") {
-      x = size / 3;
-    }
-  }
-  return { x, y };
+): { x: number; y: number; piers: [PierSpec, PierSpec] } => {
+  const deg = EDGE_ANGLES_DEG[direction] ?? 0;
+  const rad = (deg * Math.PI) / 180;
+
+  // Środek żetonu portu cofnięty lekko na wodę od krawędzi lądu
+  const badgeDist = size * 0.44;
+  const bx = Math.cos(rad) * badgeDist;
+  const by = Math.sin(rad) * badgeDist;
+
+  // Dwa wierzchołki krawędzi heksa wodnego od strony lądu (kąty ±30° od normalnej krawędzi, promień = size)
+  const v1Rad = ((deg - 30) * Math.PI) / 180;
+  const v2Rad = ((deg + 30) * Math.PI) / 180;
+  const v1x = Math.cos(v1Rad) * size;
+  const v1y = Math.sin(v1Rad) * size;
+  const v2x = Math.cos(v2Rad) * size;
+  const v2y = Math.sin(v2Rad) * size;
+
+  const pierTo = (vx: number, vy: number): PierSpec => {
+    const dx = vx - bx;
+    const dy = vy - by;
+    return {
+      angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+      length: Math.hypot(dx, dy),
+    };
+  };
+
+  return {
+    x: bx,
+    y: by,
+    piers: [pierTo(v1x, v1y), pierTo(v2x, v2y)],
+  };
 };
 
 const Port = ({
   resource,
   style,
+  piers,
 }: {
   resource: ResourceCard | null;
   style: Partial<React.CSSProperties>;
+  piers: [PierSpec, PierSpec];
 }) => {
-  let ratio;
-  let tile;
-  if (resource !== null && resource in RESOURCES) {
-    ratio = "2:1";
-    tile = RESOURCES[resource];
-  } else {
-    ratio = "3:1";
-    tile = maritimeTile;
-  }
+  const isTwoToOne = resource !== null && resource in PORT_ICONS;
+  const label = isTwoToOne ? `2:1 ${resource}` : "3:1";
+  const icon = isTwoToOne ? PORT_ICONS[resource] : port3to1;
 
   return (
-    <div
-      className="port"
-      style={{
-        ...style,
-        backgroundImage: `url("${tile}")`,
-        height: 60,
-        backgroundSize: "contain",
-        width: 52,
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      {ratio}
+    <div className="port-wrapper" style={style} title={`Port ${label}`}>
+      {piers.map((pier, idx) => (
+        <div
+          key={idx}
+          className="port-pier"
+          style={{
+            width: pier.length,
+            transform: `translateY(-50%) rotate(${pier.angle}deg)`,
+          }}
+        />
+      ))}
+      <img src={icon} alt={label} className="port-badge" />
     </div>
   );
 };
@@ -141,6 +174,8 @@ type TileProps = {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   flashing: boolean;
   highlighted?: boolean;
+  producing?: boolean;
+  hasRobber?: boolean;
   /** The tile's board letter, A-S, drawn in its upper-left corner. */
   label?: string;
 };
@@ -153,6 +188,8 @@ export default function Tile({
   onClick,
   flashing,
   highlighted,
+  producing,
+  hasRobber,
   label,
 }: TileProps) {
   const w = SQRT3 * size;
@@ -168,21 +205,28 @@ export default function Tile({
   } else if (tile.type === "DESERT") {
     resourceTile = desertTile;
   } else if (tile.type === "PORT") {
-    const { x, y } = calculatePortPosition(tile.direction, size);
-    contents = <Port resource={tile.resource} style={{ left: x, top: y }} />;
+    const { x, y, piers } = calculatePortGeometry(tile.direction, size);
+    contents = (
+      <Port
+        resource={tile.resource}
+        style={{ left: x, top: y }}
+        piers={piers}
+      />
+    );
   }
 
   return (
     <div
       key={coordinate}
-      className={cn("tile", { highlighted })}
+      className={cn("tile", { highlighted, producing, "has-robber": hasRobber, "robber-target": flashing })}
       style={{
         left: x - w / 2,
         top: y - h / 2,
         width: w,
         height: h,
-        backgroundImage: `url("${resourceTile}")`,
+        backgroundImage: resourceTile ? `url("${resourceTile}")` : undefined,
         backgroundSize: "contain",
+        backgroundRepeat: "no-repeat",
       }}
       onClick={onClick}
     >
@@ -190,7 +234,7 @@ export default function Tile({
       {label && (
         <div
           className="tile-label"
-          style={{ left: 0.27 * w, top: 0.3 * h, fontSize: 0.3 * size }}
+          style={{ left: 0.27 * w, top: 0.3 * h, fontSize: 0.28 * size }}
         >
           {label}
         </div>

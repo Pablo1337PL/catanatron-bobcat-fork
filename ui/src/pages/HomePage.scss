@@ -18,11 +18,40 @@
   margin: 0 auto;
 }
 
+.home-page .brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 20px;
+}
+
 .home-page .logo {
-  margin: 12px 0 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
   color: white;
-  font-size: clamp(1.9rem, 5vw, 2.4rem);
+  font-size: clamp(1.65rem, 4.6vw, 2.25rem);
   text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.home-page .brand-x {
+  color: rgb(255 255 255 / 45%);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+.home-page .brand-bobcat {
+  background: linear-gradient(135deg, #fde047 0%, #fb923c 55%, #ef4444 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.home-page .bobcat-hex-logo {
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 55%));
 }
 
 .home-page .setup-card {
@@ -49,8 +78,8 @@
 
 .home-page .control-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
 }
 
 .home-page .compact-control {
@@ -337,4 +366,93 @@
     align-items: flex-start;
     line-height: 1.2;
   }
+}
+
+.home-page .player-select-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.home-page .selected-player-desc {
+  color: rgb(255 255 255 / 55%);
+  font-size: 0.74rem;
+  line-height: 1.3;
+  padding-left: 2px;
+}
+
+.dark-player-menu {
+  background-color: #1b1e23 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 65%) !important;
+}
+
+.dark-player-menu .MuiMenuItem-root {
+  border-bottom: 1px solid rgb(255 255 255 / 5%);
+}
+
+.dark-player-menu .MuiMenuItem-root:hover {
+  background-color: rgb(255 255 255 / 8%) !important;
+}
+
+.dark-player-menu .MuiMenuItem-root.Mui-selected {
+  background-color: rgb(34 120 255 / 24%) !important;
+}
+
+.dark-player-menu .MuiMenuItem-root.Mui-disabled {
+  opacity: 0.38 !important;
+}
+
+.player-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+}
+
+.player-menu-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.player-menu-desc {
+  font-size: 0.73rem;
+  color: rgb(255 255 255 / 62%);
+}
+
+.home-page .seeds-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 3%);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-page .seeds-toggle:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.home-page .seeds-toggle__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 78%);
+}
+
+.home-page .seeds-chevron {
+  transition: transform 0.2s ease;
+  color: rgb(255 255 255 / 70%) !important;
+}
+
+.home-page .seeds-chevron.open {
+  transform: rotate(180deg);
 }

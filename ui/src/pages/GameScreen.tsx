@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useContext } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import PropTypes from "prop-types";
 import { GridLoader } from "react-spinners";
 import { useSnackbar } from "notistack";
@@ -30,11 +30,34 @@ const ROBOT_THINKING_TIME = 300;
 
 function GameScreen({ replayMode }: { replayMode: boolean }) {
   const { gameId, stateIndex } = useParams();
+  const location = useLocation();
   const { state, dispatch } = useContext(store);
   const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [isBotThinking, setIsBotThinking] = useState(false);
   const botMoveInFlight = useRef(false);
   const viewRequest = useRef(0);
+
+  // Automatycznie przypisz perspektywę gracza w grze Human vs Bot (chroni też przed F5)
+  useEffect(() => {
+    if (!gameId || replayMode || !state.gameState) return;
+    const key = `catanatron.perspective.${gameId}`;
+    if (state.perspective !== null) {
+      sessionStorage.setItem(key, state.perspective);
+      return;
+    }
+    const saved = sessionStorage.getItem(key);
+    if (saved === "RED" || saved === "BLUE" || saved === "ORANGE" || saved === "WHITE") {
+      dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: saved });
+      return;
+    }
+    const humanColors = state.gameState.colors.filter(
+      (c) => !state.gameState!.bot_colors.includes(c)
+    );
+    if (humanColors.length === 1 && state.gameState.bot_colors.length >= 1) {
+      sessionStorage.setItem(key, humanColors[0]);
+      dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: humanColors[0] });
+    }
+  }, [gameId, replayMode, state.perspective, state.gameState, dispatch]);
 
   // Sync viewed state index with apiClient so actions played while viewing history branch cleanly
   useEffect(() => {
@@ -139,7 +162,11 @@ function GameScreen({ replayMode }: { replayMode: boolean }) {
     );
   }
 
-  const viewedState = state.viewedState;
+  const isFairPlay =
+    state.perspective !== null &&
+    !state.gameState.winning_color &&
+    state.gameState.bot_colors.length > 0;
+  const viewedState = isFairPlay ? null : state.viewedState;
   const readOnly = replayMode;
   return (
     <main>
@@ -153,11 +180,23 @@ function GameScreen({ replayMode }: { replayMode: boolean }) {
           onView={viewState}
         />
       )}
-      <LeftDrawer onSelectState={viewState} />
+      <LeftDrawer onSelectState={isFairPlay ? undefined : viewState} />
       <RightDrawer>
-        <AnalysisBox stateIndex={viewedState?.state_index ?? "latest"} />
-        <Divider />
-        <SandboxPanel />
+        {isFairPlay ? (
+          <div style={{ padding: "8px 4px", fontSize: 13, opacity: 0.85, lineHeight: 1.5 }}>
+            <strong>Fair Play ({state.perspective})</strong>
+            <p style={{ marginTop: 8 }}>
+              Opponent hand and engine analysis are hidden during live play.
+              Full analysis &amp; Sandbox unlock automatically when the game ends.
+            </p>
+          </div>
+        ) : (
+          <>
+            <AnalysisBox stateIndex={viewedState?.state_index ?? "latest"} />
+            <Divider />
+            <SandboxPanel />
+          </>
+        )}
       </RightDrawer>
     </main>
   );

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 168" width="120" height="168">
+  <defs>
+    <linearGradient id="cg_card_brick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d65a38"/>
+      <stop offset="100%" stop-color="#872c14"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="114" height="162" rx="14" fill="url(#cg_card_brick)" stroke="#ffab91" stroke-width="5"/>
+  <rect x="11" y="11" width="98" height="146" rx="9" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <circle cx="60" cy="74" r="36" fill="#000000" fill-opacity="0.22"/>
+  
+  <rect x="32" y="56" width="26" height="14" rx="2" fill="#ffab91" stroke="#4e1a0c" stroke-width="2"/>
+  <rect x="62" y="56" width="26" height="14" rx="2" fill="#ffab91" stroke="#4e1a0c" stroke-width="2"/>
+  <rect x="47" y="74" width="26" height="14" rx="2" fill="#ffccbc" stroke="#4e1a0c" stroke-width="2"/>
+
+  <text x="60" y="131" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#ffffff" letter-spacing="0.6">BRICK</text>
+  <text x="60" y="147" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#ffffff" fill-opacity="0.82">RESOURCE</text>
+</svg>

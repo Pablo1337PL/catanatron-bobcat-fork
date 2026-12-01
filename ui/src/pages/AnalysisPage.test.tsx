@@ -26,9 +26,9 @@ test("the analysis tab lists what is planned and has a Start button", () => {
   expect(
     screen.getByRole("tab", { name: "Analysis", selected: true })
   ).toBeTruthy();
-  expect(screen.getByText("Load a game")).toBeTruthy();
-  expect(screen.getByText("Control the randomness")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+  expect(screen.getByText("Load Game from File (.json)")).toBeTruthy();
+  expect(screen.getByText(/Analysis Board & Sandbox/i)).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Start Analysis Board/i })).toBeTruthy();
 });
 
 test("the Play tab leads back to the game setup", async () => {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <circle cx="60" cy="60" r="54" fill="#1f5c2e" stroke="#66bb6a" stroke-width="7"/>
+  <circle cx="60" cy="60" r="45" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5,4"/>
+  
+  <polygon points="60,28 43,53 77,53" fill="#81c784"/>
+  <polygon points="60,39 39,63 81,63" fill="#a5d6a7"/>
+  <rect x="56" y="62" width="8" height="6" fill="#6d4c41"/>
+
+  <rect x="26" y="68" width="68" height="28" rx="10" fill="#102538" stroke="#66bb6a" stroke-width="2.5"/>
+  <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="21" fill="#ffffff">2:1</text>
+  <text x="60" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11" fill="#ffffff" letter-spacing="0.8">WOOD</text>
+</svg>

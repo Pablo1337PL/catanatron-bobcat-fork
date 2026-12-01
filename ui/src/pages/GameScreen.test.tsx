@@ -21,6 +21,7 @@ vi.mock("../utils/apiClient", () => ({
   postAction: vi.fn(),
   getAnalysis: vi.fn(),
   setPerspective: vi.fn(),
+  setActiveViewedStateIndex: vi.fn(),
 }));
 vi.mock("../components/Snackbar", () => ({
   dispatchSnackbar: vi.fn(),

@@ -396,6 +396,20 @@ export default function ActionsToolbar({
     });
   }, [dispatch]);
 
+  let latestRoll: { color: string; dice: [number, number]; sum: number } | null = null;
+  for (let i = gameState.action_records.length - 1; i >= 0; i--) {
+    const rec = gameState.action_records[i];
+    if (rec[0][1] === "ROLL") {
+      const dice = rec[1] as [number, number];
+      latestRoll = { color: rec[0][0], dice, sum: dice[0] + dice[1] };
+      break;
+    }
+  }
+  const rollerName =
+    latestRoll &&
+    (gameState.player_names?.[latestRoll.color as "RED" | "BLUE"] ??
+      latestRoll.color);
+
   const botsTurn = state.viewedState === null && gameState.bot_colors.includes(gameState.current_color);
   const humanColor = getHumanColor(gameState);
   return (
@@ -428,6 +442,21 @@ export default function ActionsToolbar({
         )}
         {(botsTurn || gameState.winning_color) && (
           <Prompt gameState={gameState} isBotThinking={isBotThinking} />
+        )}
+        {latestRoll && (
+          <div
+            className={`toolbar-dice ${latestRoll.sum === 7 ? "is-seven" : ""} ${
+              latestRoll.sum === 6 || latestRoll.sum === 8 ? "is-hot" : ""
+            }`}
+            title={`Last roll: ${rollerName} rolled ${latestRoll.sum}`}
+          >
+            <span className={`dice-roller ${latestRoll.color.toLowerCase()}`}>
+              {rollerName}
+            </span>
+            <span className="die-face">{latestRoll.dice[0]}</span>
+            <span className="die-face">{latestRoll.dice[1]}</span>
+            <span className="dice-sum">= {latestRoll.sum}</span>
+          </div>
         )}
         {/* <Button
           disabled={disabled}
@@ -521,6 +550,8 @@ function OptionsButton({
         className="action-popover"
         open={open}
         anchorEl={anchorRef.current}
+        placement="top"
+        modifiers={[{ name: "flip", enabled: false }]}
         role={undefined}
         transition
         disablePortal

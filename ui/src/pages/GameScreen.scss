@@ -1,7 +1,7 @@
 @use "../variables.scss";
 
 .MuiToolbar-root {
-  background: variables.$black;
+  background: radial-gradient(circle at 50% 46%, #247bb8 0%, #155382 54%, #0b2d4a 100%);
 }
 
 h6.MuiTypography-h6 {
@@ -48,7 +48,7 @@ main {
     text-align: center;
   }
 
-  background: variables.$black;
+  background: radial-gradient(circle at 50% 46%, #247bb8 0%, #155382 54%, #0b2d4a 100%);
   color: white;
   height: 100%;
   display: flex;

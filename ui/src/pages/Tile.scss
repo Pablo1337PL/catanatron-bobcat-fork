@@ -1,40 +1,126 @@
 @use "../variables.scss";
 
 .number-token {
-  --scale-factor: 0.65;
-  --base-font-size: 100%;
-  height: 4ch;
-  width: 4ch;
+  --base-font-size: 105%;
+  height: 4.3ch;
+  width: 4.3ch;
+  border-radius: 50% !important;
   text-align: center;
-  padding: 5px;
-  line-height: 0.8rem;
+  padding: 4px;
+  line-height: 0.85rem;
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fdf6e3 !important;
+  color: #1c1917 !important;
+  border: 2.5px solid #8c6d46;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55) !important;
+
+  .token-num {
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+
   .pips {
-    font-size: calc(var(--base-font-size) * 60%);
+    font-size: calc(var(--base-font-size) * 62%);
+    letter-spacing: 0.5px;
+    margin-top: 1px;
   }
 
   &.number-token-red {
-    color: #ff5555;
+    color: #c62828 !important;
+    border-color: #c62828;
   }
 
   &.flashing {
-    animation: pulse 0.5s ease-in-out infinite alternate;
+    animation: robber-token-pulse 0.65s ease-in-out infinite alternate;
     cursor: pointer;
+    border-color: #ffeb3b !important;
+    box-shadow: 0 0 0 4px rgba(255, 235, 59, 0.95), 0 0 18px rgba(255, 235, 59, 0.9) !important;
+    transform: scale(1.16);
+    z-index: 4;
   }
 }
 
-// The tile's board letter (catanatron.notation): readable on any tile, and
-// never in the way of a click.
+.port-wrapper {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.port-pier {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 50%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #a46b39 0px,
+    #a46b39 5px,
+    #4e2e14 5px,
+    #4e2e14 7px
+  );
+  border: 1px solid #3a200c;
+  border-radius: 2px;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.port-badge {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  z-index: 2;
+  display: block;
+}
+
+.tile.producing {
+  animation: tile-produce-glow 4.2s ease-in-out;
+  z-index: 1;
+}
+
+@keyframes tile-produce-glow {
+  0% {
+    filter: brightness(1.52) saturate(1.28);
+  }
+  17% {
+    filter: brightness(1.12) saturate(1.05);
+  }
+  34% {
+    filter: brightness(1.52) saturate(1.28);
+  }
+  51% {
+    filter: brightness(1.12) saturate(1.05);
+  }
+  68% {
+    filter: brightness(1.5) saturate(1.25);
+  }
+  85% {
+    filter: brightness(1.12) saturate(1.05);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+}
+
 .tile-label {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 0 0.25em;
-  border-radius: 0.3em;
-  background: rgba(0, 0, 0, 0.45);
-  color: white;
-  font-weight: bold;
+  padding: 1px 0.32em;
+  border-radius: 0.35em;
+  background: rgba(12, 24, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f8fafc;
+  font-weight: 800;
   line-height: 1.2;
   pointer-events: none;
 }
@@ -44,7 +130,7 @@
     box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3);
   }
   100% {
-    box-shadow: 0 0 0 4px rgba(200, 200, 200, 0.6);
+    box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.85);
   }
 }
 
@@ -52,4 +138,51 @@
   .number-token {
     --base-font-size: 75%;
   }
+}
+
+.tile.has-robber::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(229, 57, 53, 0.14) 28%,
+    rgba(211, 47, 47, 0.42) 72%,
+    rgba(183, 28, 28, 0.68) 100%
+  );
+  box-shadow: inset 0 0 18px rgba(255, 82, 82, 0.85);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tile.robber-target {
+  cursor: pointer;
+}
+
+.tile.robber-target::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: radial-gradient(circle, rgba(255, 235, 59, 0.12) 30%, rgba(255, 235, 59, 0.45) 100%);
+  animation: robber-tile-pulse 0.7s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes robber-token-pulse {
+  0% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(255, 235, 59, 0.75), 0 0 10px rgba(255, 235, 59, 0.7);
+  }
+  100% {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 6px rgba(255, 235, 59, 1), 0 0 22px rgba(255, 235, 59, 1);
+  }
+}
+
+@keyframes robber-tile-pulse {
+  0% { opacity: 0.45; }
+  100% { opacity: 1; }
 }

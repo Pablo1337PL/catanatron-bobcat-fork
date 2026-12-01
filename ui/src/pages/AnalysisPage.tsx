@@ -1,26 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, TextField } from "@mui/material";
+import { Button, Checkbox, TextField } from "@mui/material";
+import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import { enqueueSnackbar } from "notistack";
 
 import PageTabs from "../components/PageTabs";
+import BobcatLogo from "../components/BobcatLogo";
 import {
   createGame,
   editGame,
   importGame,
   listGames,
-  type MapTemplate,
   type StoredGameSummary,
 } from "../utils/apiClient";
 
 import "./HomePage.scss";
 import "./AnalysisPage.scss";
 
-const MAP_TEMPLATES: MapTemplate[] = ["BASE", "TOURNAMENT"];
-
 export default function AnalysisPage() {
   const navigate = useNavigate();
-  const [mapTemplate, setMapTemplate] = useState<MapTemplate>("BASE");
   const [boardSeed, setBoardSeed] = useState("");
   const [startEmptyBoard, setStartEmptyBoard] = useState(false);
   const [recentGames, setRecentGames] = useState<StoredGameSummary[]>([]);
@@ -41,7 +39,7 @@ export default function AnalysisPage() {
           : null;
       const gameId = await createGame({
         players: ["HUMAN", "HUMAN"],
-        mapTemplate,
+        mapTemplate: "BASE",
         vpsToWin: 15,
         discardLimit: 9,
         friendlyRobber: true,
@@ -78,47 +76,22 @@ export default function AnalysisPage() {
   return (
     <div className="home-page analysis-page">
       <div className="home-page__inner">
-        <h1 className="logo">Catanatron</h1>
+        <header className="brand-header">
+          <h1 className="logo">
+            <span>Catanatron</span>
+            <span className="brand-x" aria-hidden="true">×</span>
+            <span className="brand-bobcat">Bobcat</span>
+          </h1>
+          <BobcatLogo size={92} />
+        </header>
+
         <PageTabs />
+
         <div className="setup-card">
-          <p className="setup-note">
-            Analysis Board & Sandbox: Play both sides, edit positions, control
-            dice & cards
-          </p>
-
           <div className="control-group">
             <div className="control-header">
-              <span>Map Template</span>
-              <strong>{mapTemplate}</strong>
-            </div>
-            <div className="map-template-buttons">
-              {MAP_TEMPLATES.map((value) => (
-                <Button
-                  key={value}
-                  variant="contained"
-                  onClick={() => setMapTemplate(value)}
-                  className={`choice-button ${
-                    mapTemplate === value ? "selected" : ""
-                  }`}
-                >
-                  {value}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="control-group">
-            <div className="control-header">
-              <span>Board Seed (optional)</span>
-              <label style={{ fontSize: 12, cursor: "pointer", color: "#e6edf3" }}>
-                <input
-                  type="checkbox"
-                  checked={startEmptyBoard}
-                  onChange={(e) => setStartEmptyBoard(e.target.checked)}
-                  style={{ marginRight: 6 }}
-                />
-                Start with clean position
-              </label>
+              <span>Board Seed</span>
+              <strong>optional</strong>
             </div>
             <TextField
               size="small"
@@ -127,6 +100,14 @@ export default function AnalysisPage() {
               value={boardSeed}
               onChange={(e) => setBoardSeed(e.target.value)}
             />
+            <label className="clean-board-option">
+              <Checkbox
+                className="inline-switch"
+                checked={startEmptyBoard}
+                onChange={(e) => setStartEmptyBoard(e.target.checked)}
+              />
+              <span>Start with empty board (custom position editor)</span>
+            </label>
           </div>
 
           <Button
@@ -139,17 +120,19 @@ export default function AnalysisPage() {
             Start Analysis Board (Play Both Sides)
           </Button>
 
-          <div className="control-group" style={{ marginTop: 16 }}>
+          <div className="control-group" style={{ marginTop: 18 }}>
             <div className="control-header">
-              <span>Load Game from File (.json)</span>
+              <span>Load Saved Match</span>
+              <strong>.json</strong>
             </div>
             <Button
               variant="outlined"
               component="label"
               fullWidth
-              style={{ color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
+              startIcon={<UploadFileRoundedIcon />}
+              className="upload-json-btn"
             >
-              Upload Game JSON File...
+              Upload Game JSON File
               <input
                 type="file"
                 accept=".json"
@@ -160,45 +143,34 @@ export default function AnalysisPage() {
           </div>
 
           {recentGames.length > 0 && (
-            <div className="control-group" style={{ marginTop: 12 }}>
+            <div className="control-group" style={{ marginTop: 18, marginBottom: 0 }}>
               <div className="control-header">
                 <span>Recent Games in Database</span>
                 <strong>{recentGames.length}</strong>
               </div>
-              <div
-                style={{
-                  maxHeight: 200,
-                  overflowY: "auto",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 6,
-                }}
-              >
+              <div className="recent-games-list">
                 {recentGames.map((g) => (
-                  <div
-                    key={g.game_id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "6px 10px",
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      borderRadius: 6,
-                      fontSize: 12,
-                      color: "#e6edf3",
-                    }}
-                  >
-                    <div style={{ color: "#e6edf3" }}>
-                      <strong style={{ color: "#ffffff" }}>{g.players.join(" vs ")}</strong> ·{" "}
-                      <span>{g.state_index} moves</span> ·{" "}
-                      <span>
-                        RED {g.vps?.RED ?? 0} : {g.vps?.BLUE ?? 0} BLUE
+                  <div key={g.game_id} className="recent-game-row">
+                    <div className="recent-game-info">
+                      <span className="recent-game-matchup">
+                        {g.players.join(" vs ")}
                       </span>
+                      <div className="recent-game-meta">
+                        <span className="recent-game-moves">
+                          {g.state_index} moves
+                        </span>
+                        <span className="player-color-chip red">
+                          RED {g.vps?.RED ?? 0}
+                        </span>
+                        <span className="player-color-chip blue">
+                          BLUE {g.vps?.BLUE ?? 0}
+                        </span>
+                      </div>
                     </div>
                     <Button
                       size="small"
                       variant="contained"
+                      className="open-game-btn"
                       onClick={() => navigate(`/games/${g.game_id}`)}
                     >
                       Open

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 168" width="120" height="168">
+  <defs>
+    <linearGradient id="cg_card_wheat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2be35"/>
+      <stop offset="100%" stop-color="#a87908"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="114" height="162" rx="14" fill="url(#cg_card_wheat)" stroke="#ffe082" stroke-width="5"/>
+  <rect x="11" y="11" width="98" height="146" rx="9" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <circle cx="60" cy="74" r="36" fill="#000000" fill-opacity="0.22"/>
+  
+  <line x1="60" y1="98" x2="60" y2="48" stroke="#fff9c4" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="51" cy="58" rx="5" ry="9" transform="rotate(-25 51 58)" fill="#fff59d"/>
+  <ellipse cx="69" cy="58" rx="5" ry="9" transform="rotate(25 69 58)" fill="#fff59d"/>
+  <ellipse cx="51" cy="75" rx="5" ry="9" transform="rotate(-25 51 75)" fill="#fff59d"/>
+  <ellipse cx="69" cy="75" rx="5" ry="9" transform="rotate(25 69 75)" fill="#fff59d"/>
+
+  <text x="60" y="131" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#ffffff" letter-spacing="0.6">WHEAT</text>
+  <text x="60" y="147" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#ffffff" fill-opacity="0.82">RESOURCE</text>
+</svg>

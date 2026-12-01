@@ -16,3 +16,150 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+/* OCEAN_THEME */
+main {
+  background: #151313 !important;
+}
+
+main > .logo {
+  margin: 0 !important;
+  padding: 10px 20px;
+  background: #151313;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.board-container {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  background: radial-gradient(circle at 50% 45%, #2d95d6 0%, #1769a3 55%, #0b395c 100%) !important;
+}
+
+.state-summary,
+.actions-toolbar {
+  flex-shrink: 0 !important;
+  background: #151313;
+  max-width: none !important;
+  width: 100%;
+  justify-content: center !important;
+  box-sizing: border-box;
+}
+
+.state-summary {
+  height: auto !important;
+  min-height: 74px;
+  padding: 8px 16px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  justify-content: flex-start !important;
+}
+
+.state-summary .resource-cards {
+  flex: 0 1 auto !important;
+  justify-content: flex-start;
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 960px) {
+  .state-summary {
+    padding-left: 296px !important;
+  }
+  .actions-toolbar {
+    padding-left: 280px !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .state-summary {
+    padding-left: 296px !important;
+    padding-right: 296px !important;
+  }
+  .actions-toolbar {
+    padding-left: 280px !important;
+    padding-right: 280px !important;
+  }
+}
+
+
+/* Kostki z ostatnim rzutem przypięte na sztywno w dolnym pasku */
+.actions-toolbar {
+  position: relative !important;
+  align-items: center !important;
+}
+
+.toolbar-dice {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 52px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .toolbar-dice {
+    left: 296px;
+  }
+}
+
+.toolbar-dice.is-hot {
+  border-color: #ff6b6b;
+}
+
+.toolbar-dice.is-seven {
+  border-color: #ffd54f;
+  background: rgba(255, 193, 7, 0.16);
+}
+
+.toolbar-dice .dice-roller.red { color: #ff6b6b; }
+.toolbar-dice .dice-roller.blue { color: #64b5f6; }
+
+.toolbar-dice .die-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #fdf6e3;
+  color: #1c1917;
+  font-weight: 900;
+  font-size: 0.95rem;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.toolbar-dice .dice-sum {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffe082;
+}
+
+/* Popover menu handlu/budowy otwierany w górę dokładnie nad swoim przyciskiem */
+.actions-toolbar .action-popover {
+  z-index: 30 !important;
+  max-height: 260px !important;
+  margin-bottom: 8px !important;
+}
+
+.actions-toolbar .MuiButton-root {
+  height: 54px !important;
+  border-radius: 10px !important;
+}
+
+.actions-toolbar .MuiButton-root.Mui-disabled {
+  color: rgba(255, 255, 255, 0.38) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
 
 import { SQRT3 } from "../utils/coordinates";
@@ -76,27 +77,70 @@ export default function Board({
   if (!size) {
     return null;
   }
+  // Wykrywanie najnowszego rzutu kośćmi i 1.6s podświetlanie pól produkujących surowce
+  const [producingNumber, setProducingNumber] = useState<number | null>(null);
+  const lastRollIdxRef = useRef<number | null>(null);
+
+  let latestRollIndex = -1;
+  let latestRoll: { color: string; dice: [number, number]; sum: number } | null = null;
+  for (let i = gameState.action_records.length - 1; i >= 0; i--) {
+    const rec = gameState.action_records[i];
+    if (rec[0][1] === "ROLL") {
+      const dice = rec[1] as [number, number];
+      latestRollIndex = i;
+      latestRoll = { color: rec[0][0], dice, sum: dice[0] + dice[1] };
+      break;
+    }
+  }
+
+  useEffect(() => {
+    if (latestRollIndex < 0 || !latestRoll) {
+      lastRollIdxRef.current = null;
+      setProducingNumber(null);
+      return;
+    }
+    if (lastRollIdxRef.current !== null && lastRollIdxRef.current !== latestRollIndex) {
+      if (latestRoll.sum !== 7) {
+        setProducingNumber(latestRoll.sum);
+        const timer = window.setTimeout(() => setProducingNumber(null), 4200);
+        lastRollIdxRef.current = latestRollIndex;
+        return () => window.clearTimeout(timer);
+      }
+    }
+    lastRollIdxRef.current = latestRollIndex;
+  }, [latestRollIndex, latestRoll?.sum]);
+
   const litNodes = new Set(highlight.nodes);
   const litEdges = new Set(highlight.edges.map(edgeKey));
   const litTiles = new Set(highlight.tiles.map((c) => `${c}`));
+  const robberKey = `${gameState.robber_coordinate}`;
 
-  const tiles = gameState.tiles.map(({ coordinate, tile, label }) => (
-    <Tile
-      key={`${coordinate}`}
-      center={center}
-      coordinate={coordinate}
-      tile={tile}
-      label={showLabels ? label : undefined}
-      size={size}
-      flashing={!!robberCoordinates?.has(`${coordinate}`)}
-      highlighted={litTiles.has(`${coordinate}`)}
-      onClick={
-        !isMovingRobber || robberCoordinates?.has(`${coordinate}`)
-          ? () => handleTileClick(coordinate)
-          : undefined
-      }
-    />
-  ));
+  const tiles = gameState.tiles.map(({ coordinate, tile, label }) => {
+    const isProducing =
+      producingNumber !== null &&
+      tile.type === "RESOURCE_TILE" &&
+      tile.number === producingNumber &&
+      `${coordinate}` !== robberKey;
+    return (
+      <Tile
+        key={`${coordinate}`}
+        center={center}
+        coordinate={coordinate}
+        tile={tile}
+        label={showLabels ? label : undefined}
+        size={size}
+        flashing={!!robberCoordinates?.has(`${coordinate}`)}
+        highlighted={litTiles.has(`${coordinate}`)}
+        producing={isProducing}
+        hasRobber={`${coordinate}` === robberKey}
+        onClick={
+          !isMovingRobber || robberCoordinates?.has(`${coordinate}`)
+            ? () => handleTileClick(coordinate)
+            : undefined
+        }
+      />
+    );
+  });
   const nodes = Object.values(gameState.nodes).map(
     ({ color, building, direction, tile_coordinate, id }) => (
       <Node

@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
@@ -33,8 +34,7 @@ function renderDrawer(
   onSelectState?: (index: number) => void,
   viewedState: GameState | null = null
 ) {
-  render(
-    <ThemeProvider theme={createTheme()}>
+  render(<MemoryRouter><ThemeProvider theme={createTheme()}>
       <store.Provider
         value={{
           state: { gameState: liveState, viewedState } as CatanState,
@@ -43,8 +43,7 @@ function renderDrawer(
       >
         <LeftDrawer onSelectState={onSelectState} />
       </store.Provider>
-    </ThemeProvider>
-  );
+    </ThemeProvider></MemoryRouter>);
   // The log is drawn by both the swipeable and the permanent drawer.
   return screen.getAllByRole("button", { name: /ROLLED A 8/ })[0]
     .parentElement as HTMLElement;

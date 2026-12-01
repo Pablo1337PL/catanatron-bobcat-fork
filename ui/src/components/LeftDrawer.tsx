@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect } from "react";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import cn from "classnames";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
@@ -154,6 +154,7 @@ function LogEntry({
     >
       <span className="action-main">
         <span className="action-text">
+          <span className="move-num">#{index + 1}</span>{" "}
           {humanizeActionRecord(gameState, actionRecord, details)}
         </span>
         {duration !== null && (
@@ -302,6 +303,15 @@ function DrawerContent({
   logState: GameState;
   onSelectState?: (stateIndex: number) => void;
 }) {
+  const logRef = useRef<HTMLDivElement>(null);
+  const moveCount = logState.action_records.length;
+
+  useEffect(() => {
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [moveCount, logState.game?.id]);
+
   const viewedIndex =
     gameState === logState ? null : gameState.state_index;
   const playerSections = gameState.colors.map((color) => {
@@ -328,19 +338,17 @@ function DrawerContent({
         liveIndex={logState.state_index}
         onSelectState={onSelectState}
       />
-      <VariationTree logState={logState} />
-      <div className="log">
-        {logState.action_records
-          .map((_, index) => (
-            <LogEntry
-              key={index}
-              gameState={logState}
-              index={index}
-              viewed={viewedIndex === index + 1}
-              onSelect={onSelectState}
-            />
-          ))
-          .reverse()}
+      {onSelectState && <VariationTree logState={logState} />}
+      <div className="log" ref={logRef}>
+        {logState.action_records.map((_, index) => (
+          <LogEntry
+            key={index}
+            gameState={logState}
+            index={index}
+            viewed={viewedIndex === index + 1}
+            onSelect={onSelectState}
+          />
+        ))}
       </div>
     </>
   );

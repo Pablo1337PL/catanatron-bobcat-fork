@@ -1,39 +1,96 @@
-.analysis-page .planned-features {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0 0 20px;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: rgb(255 255 255 / 5%);
-  }
-
-  strong {
-    color: white;
-    font-size: 0.95rem;
-  }
-
-  span {
-    color: rgb(255 255 255 / 65%);
-    font-size: 0.85rem;
-  }
-}
-
 .analysis-page {
   color: #e6edf3;
 
-  .MuiInputBase-root,
-  .MuiInputBase-input {
-    color: #ffffff !important;
+  .clean-board-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    margin-left: 9px;
+    color: rgb(255 255 255 / 85%);
+    font-size: 0.88rem;
+    cursor: pointer;
   }
-  .MuiOutlinedInput-notchedOutline {
-    border-color: rgba(255, 255, 255, 0.28) !important;
+
+  .upload-json-btn {
+    height: 40px;
+    color: #f8fafc !important;
+    border-color: rgb(255 255 255 / 18%) !important;
+    background: rgb(255 255 255 / 4%) !important;
+    text-transform: none;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+
+    &:hover {
+      border-color: rgb(47 135 255 / 65%) !important;
+      background: rgb(47 135 255 / 12%) !important;
+    }
+  }
+
+  .recent-games-list {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .recent-game-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(255 255 255 / 9%);
+    border-radius: 12px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      background: rgb(255 255 255 / 7%);
+      border-color: rgb(255 255 255 / 18%);
+    }
+  }
+
+  .recent-game-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .recent-game-matchup {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .recent-game-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .recent-game-moves {
+    color: rgb(255 255 255 / 62%);
+    font-size: 0.75rem;
+    margin-right: 2px;
+  }
+
+  .open-game-btn {
+    flex-shrink: 0;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    background: #1565c0;
+
+    &:hover {
+      background: #1e88e5;
+    }
   }
 }
