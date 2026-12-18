@@ -67,3 +67,44 @@ $btn-height: 60px;
     }
   }
 }
+
+/* Dark polished action popovers */
+.action-popover {
+  .MuiPaper-root {
+    background: #161b22 !important;
+    color: #f0f6fc !important;
+    border: 1px solid #30363d;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
+    min-width: 190px;
+    padding: 4px 0;
+  }
+
+  .MuiMenuList-root {
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .MuiMenuItem-root {
+    color: #e6edf3 !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 8px 14px;
+    min-height: 36px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(56, 139, 253, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    &.Mui-disabled {
+      color: #6e7681 !important;
+      opacity: 0.55;
+    }
+  }
+}
