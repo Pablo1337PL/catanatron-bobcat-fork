@@ -57,6 +57,13 @@ function buildNodeActions(state: CatanState) {
       .forEach((action) => {
         nodeActions[action[2]] = action;
       });
+  } else if (!state.isMovingRobber && !state.isRoadBuilding && !state.isBuildingRoad) {
+    // Alternatywa dla przycisków: klikaj prosto w legalne miejsca na planszy
+    gs.current_playable_actions
+      .filter((action) => action[1] === "BUILD_SETTLEMENT" || action[1] === "BUILD_CITY")
+      .forEach((action) => {
+        nodeActions[action[2]] = action;
+      });
   }
   return nodeActions;
 }
@@ -81,6 +88,13 @@ function buildEdgeActions(state: CatanState) {
       edgeActions[`${action[2][0]},${action[2][1]}`] = action;
     });
   } else if (state.isBuildingRoad || state.isRoadBuilding) {
+    gs.current_playable_actions
+      .filter((action) => action[1] === "BUILD_ROAD")
+      .forEach((action) => {
+        edgeActions[`${action[2][0]},${action[2][1]}`] = action;
+      });
+  } else if (!state.isMovingRobber && !state.isBuildingSettlement && !state.isBuildingCity) {
+    // Alternatywa dla przycisków: klikaj prosto w legalne krawędzie dróg
     gs.current_playable_actions
       .filter((action) => action[1] === "BUILD_ROAD")
       .forEach((action) => {

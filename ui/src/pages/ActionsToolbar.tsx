@@ -384,6 +384,7 @@ export default function ActionsToolbar({
   isBotThinking: boolean;
   replayMode: boolean;
 }) {
+  const { gameId } = useParams();
   const { state, dispatch } = useContext(store);
   const gameState = displayedGameState(state);
   if (gameState === null) {
@@ -443,6 +444,39 @@ export default function ActionsToolbar({
               <ResourceCards
                 playerState={gameState.player_state}
                 playerKey={hk}
+                playableDevCards={
+                  new Set(
+                    !botsTurn && !gameState.winning_color && !replayMode
+                      ? gameState.current_playable_actions
+                          .map((a) => a[1])
+                          .filter((t) => t.startsWith("PLAY_"))
+                          .map((t) =>
+                            t
+                              .replace("PLAY_", "")
+                              .replace("_CARD", "")
+                          )
+                      : []
+                  )
+                }
+                onDevCardClick={(card) => {
+                  if (!gameId || botsTurn || gameState.winning_color || replayMode) return;
+                  if (card === "KNIGHT") {
+                    const action: GameAction = [humanColor, "PLAY_KNIGHT_CARD", null];
+                    postAction(gameId, action).then((nextState) => {
+                      dispatch({ type: ACTIONS.SET_GAME_STATE, data: nextState });
+                    });
+                  } else if (card === "ROAD_BUILDING") {
+                    const action: GameAction = [humanColor, "PLAY_ROAD_BUILDING", null];
+                    postAction(gameId, action).then((nextState) => {
+                      dispatch({ type: ACTIONS.PLAY_ROAD_BUILDING });
+                      dispatch({ type: ACTIONS.SET_GAME_STATE, data: nextState });
+                    });
+                  } else if (card === "YEAR_OF_PLENTY") {
+                    dispatch({ type: ACTIONS.SET_IS_PLAYING_YEAR_OF_PLENTY });
+                  } else if (card === "MONOPOLY") {
+                    dispatch({ type: ACTIONS.SET_IS_PLAYING_MONOPOLY });
+                  }
+                }}
               />
               <span
                 title={

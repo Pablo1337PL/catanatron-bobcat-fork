@@ -163,9 +163,22 @@ main > .logo {
 
 /* Narrow window toolbar fix */
 .actions-toolbar {
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 6px;
+  padding-left: 10px;
+  padding-right: 10px;
+  overflow: visible;
+}
+
+.actions-toolbar > button,
+.actions-toolbar .MuiButton-root {
+  flex-shrink: 0;
+}
+
+.resource-cards,
+.resource-cards .game-card {
+  pointer-events: auto !important;
 }
 
 @media (max-width: 1100px) {

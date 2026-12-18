@@ -21,18 +21,42 @@ function CardBadge({
   label,
   title,
   className,
+  onClick,
+  playable,
 }: {
   img: string;
   count: number;
   label: string;
   title?: string;
   className: string;
+  onClick?: () => void;
+  playable?: boolean;
 }) {
   return (
     <div
       className={`game-card ${className}`}
       title={title ?? `${count} ${label}`}
       aria-label={`${count} ${label}`}
+      onClick={
+        playable
+          ? (e) => {
+              e.stopPropagation();
+              onClick?.();
+            }
+          : undefined
+      }
+      role={playable ? "button" : undefined}
+      tabIndex={playable ? 0 : undefined}
+      style={
+        playable
+          ? {
+              cursor: "pointer",
+              outline: "2px solid #ffd54f",
+              boxShadow: "0 0 8px rgba(255, 213, 79, 0.75)",
+              borderRadius: "6px",
+            }
+          : undefined
+      }
     >
       <img src={img} alt={label} className="game-card__art" />
       <span className="game-card__count">{count}</span>
@@ -40,12 +64,18 @@ function CardBadge({
   );
 }
 
+type PlayableDevCard = "KNIGHT" | "MONOPOLY" | "YEAR_OF_PLENTY" | "ROAD_BUILDING";
+
 export default function ResourceCards({
   playerState,
   playerKey,
+  playableDevCards,
+  onDevCardClick,
 }: {
   playerState: PlayerState;
   playerKey: string;
+  playableDevCards?: Set<string>;
+  onDevCardClick?: (card: PlayableDevCard) => void;
 }) {
   const amount = (card: Card) => playerState[`${playerKey}_${card}_IN_HAND`];
   const developments =
@@ -110,7 +140,10 @@ export default function ResourceCards({
           img={vpCard}
           count={amount("VICTORY_POINT")}
           label="VP"
-          title={amount("VICTORY_POINT") + " Victory Point Card(s)"}
+          title={
+            amount("VICTORY_POINT") +
+            " Victory Point(s) — +1 hidden VP toward winning"
+          }
           className="dev-cards"
         />
       )}
@@ -119,8 +152,16 @@ export default function ResourceCards({
           img={knightCard}
           count={amount("KNIGHT")}
           label="KN"
-          title={amount("KNIGHT") + " Knight Card(s)"}
+          title={
+            amount("KNIGHT") +
+            " Knight — Move the robber and steal 1 card (counts toward Largest Army)" +
+            (onDevCardClick && playableDevCards?.has("KNIGHT")
+              ? " [Click to play]"
+              : "")
+          }
           className="dev-cards"
+          playable={Boolean(onDevCardClick && playableDevCards?.has("KNIGHT"))}
+          onClick={() => onDevCardClick?.("KNIGHT")}
         />
       )}
       {!developmentsHidden && amount("MONOPOLY") !== 0 && (
@@ -128,8 +169,16 @@ export default function ResourceCards({
           img={monopolyCard}
           count={amount("MONOPOLY")}
           label="MO"
-          title={amount("MONOPOLY") + " Monopoly Card(s)"}
+          title={
+            amount("MONOPOLY") +
+            " Monopoly — Name 1 resource; take all of it from opponents" +
+            (onDevCardClick && playableDevCards?.has("MONOPOLY")
+              ? " [Click to play]"
+              : "")
+          }
           className="dev-cards"
+          playable={Boolean(onDevCardClick && playableDevCards?.has("MONOPOLY"))}
+          onClick={() => onDevCardClick?.("MONOPOLY")}
         />
       )}
       {!developmentsHidden && amount("YEAR_OF_PLENTY") !== 0 && (
@@ -137,8 +186,18 @@ export default function ResourceCards({
           img={plentyCard}
           count={amount("YEAR_OF_PLENTY")}
           label="YP"
-          title={amount("YEAR_OF_PLENTY") + " Year of Plenty Card(s)"}
+          title={
+            amount("YEAR_OF_PLENTY") +
+            " Year of Plenty — Take any 2 resources from the bank" +
+            (onDevCardClick && playableDevCards?.has("YEAR_OF_PLENTY")
+              ? " [Click to play]"
+              : "")
+          }
           className="dev-cards"
+          playable={Boolean(
+            onDevCardClick && playableDevCards?.has("YEAR_OF_PLENTY")
+          )}
+          onClick={() => onDevCardClick?.("YEAR_OF_PLENTY")}
         />
       )}
       {!developmentsHidden && amount("ROAD_BUILDING") !== 0 && (
@@ -146,8 +205,18 @@ export default function ResourceCards({
           img={roadBuildingCard}
           count={amount("ROAD_BUILDING")}
           label="RB"
-          title={amount("ROAD_BUILDING") + " Road Building Card(s)"}
+          title={
+            amount("ROAD_BUILDING") +
+            " Road Building — Build 2 roads for free" +
+            (onDevCardClick && playableDevCards?.has("ROAD_BUILDING")
+              ? " [Click to play]"
+              : "")
+          }
           className="dev-cards"
+          playable={Boolean(
+            onDevCardClick && playableDevCards?.has("ROAD_BUILDING")
+          )}
+          onClick={() => onDevCardClick?.("ROAD_BUILDING")}
         />
       )}
     </div>
