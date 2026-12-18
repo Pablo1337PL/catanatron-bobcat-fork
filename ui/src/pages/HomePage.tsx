@@ -31,7 +31,7 @@ import "./HomePage.scss";
 /** Games are 1v1: two seats, in this order unless the seats are random. */
 const PLAYER_COLORS = ["RED", "BLUE"] as const;
 /** Default opponent of the Human: the first of these the server offers. */
-const PREFERRED_OPPONENTS: PlayerKey[] = ["BOBCAT", "CATANATRON"];
+const PREFERRED_OPPONENTS: PlayerKey[] = ["BOBCAT", "BOBCAT_FAST", "CATANATRON"];
 const DEFAULT_PLAYERS: PlayerKey[] = ["HUMAN", "CATANATRON"];
 const SEED_FIELDS = [
   ["boardSeed", "Board"],
@@ -64,6 +64,9 @@ export default function HomePage() {
   });
   const [available, setAvailable] = useState<PlayerEntry[]>([]);
   const { dispatch } = useContext(store);
+  const [humanName, setHumanName] = useState(
+    () => localStorage.getItem("catanatron.humanName") || ""
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -134,6 +137,7 @@ export default function HomePage() {
       balancedDice,
       randomSeats,
       seeds,
+      humanName,
     });
     const humanIndex = players.findIndex(isHuman);
     const initialPerspective =
@@ -350,6 +354,23 @@ export default function HomePage() {
                               </MenuItem>
                             ))}
                           </Select>
+                          {isHuman(player) && (
+                            <TextField
+                              size="small"
+                              fullWidth
+                              placeholder="Your name (optional)"
+                              value={humanName}
+                              onChange={(e) => {
+                                setHumanName(e.target.value);
+                                localStorage.setItem(
+                                  "catanatron.humanName",
+                                  e.target.value
+                                );
+                              }}
+                              inputProps={{ maxLength: 32 }}
+                              style={{ marginTop: 8 }}
+                            />
+                          )}
                           {meta?.description && (
                             <span className="selected-player-desc">
                               {meta.description.split('.')[0]}

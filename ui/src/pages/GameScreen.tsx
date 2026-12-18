@@ -41,6 +41,18 @@ function GameScreen({ replayMode }: { replayMode: boolean }) {
   useEffect(() => {
     if (!gameId || replayMode || !state.gameState) return;
     const key = `catanatron.perspective.${gameId}`;
+    const humanColors = state.gameState.colors.filter(
+      (c) => !state.gameState!.bot_colors.includes(c)
+    );
+    if (humanColors.length === 0) {
+      // Bot vs bot: zawsze tryb spectator (obie ręce odkryte)
+      sessionStorage.removeItem(key);
+      if (state.perspective !== null) {
+        setPerspective(null);
+        dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: null });
+      }
+      return;
+    }
     if (state.perspective !== null) {
       sessionStorage.setItem(key, state.perspective);
       return;
@@ -50,9 +62,6 @@ function GameScreen({ replayMode }: { replayMode: boolean }) {
       dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: saved });
       return;
     }
-    const humanColors = state.gameState.colors.filter(
-      (c) => !state.gameState!.bot_colors.includes(c)
-    );
     if (humanColors.length === 1 && state.gameState.bot_colors.length >= 1) {
       sessionStorage.setItem(key, humanColors[0]);
       dispatch({ type: ACTIONS.SET_PERSPECTIVE, data: humanColors[0] });

@@ -146,6 +146,19 @@ def post_game_endpoint():
     )
     from catanatron.web.sandbox import record_snapshot, ensure_in_variation_tree
     upsert_game_state(game)
+    human_name = (request.json or {}).get("human_name")
+    if isinstance(human_name, str) and human_name.strip():
+        from catanatron.web.models import StoredGame, db
+        row = db.session.query(StoredGame).filter_by(uuid=game.id).first()
+        if row is not None:
+            specs = json.loads(row.player_specs)
+            clean_name = human_name.strip()[:32]
+            for s in specs:
+                if s.get("key") == "HUMAN":
+                    s["name"] = clean_name
+                    break
+            row.player_specs = json.dumps(specs)
+            db.session.commit()
     record_snapshot(game)
     ensure_in_variation_tree(game)
     return jsonify({"game_id": game.id})
@@ -550,7 +563,7 @@ def list_games_endpoint():
                     "state_index": row.head_index,
                     "num_turns": head.get("num_turns", 0),
                     "colors": colors,
-                    "players": [s.get("key", "HUMAN") for s in specs],
+                    "players": [f"{s['name']} ({s.get('key', 'HUMAN')})" if s.get("name") else s.get("key", "HUMAN") for s in specs],
                     "vps": vps,
                 }
             )

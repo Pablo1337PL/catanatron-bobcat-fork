@@ -46,6 +46,39 @@ const RESOURCE_ORDER: ResourceCard[] = [
   "ORE",
 ];
 
+const RESOURCE_COLORS: Record<string, string> = {
+  WOOD: "#43c65e",
+  BRICK: "#ff6b6b",
+  SHEEP: "#8be28b",
+  WHEAT: "#f0c441",
+  ORE: "#b8c7d9",
+};
+
+function colorizeTradeLabel(label: string) {
+  const parts = label.split(/\s*(?:=>|->)\s*/);
+  if (parts.length !== 2) return label;
+  const colorPart = (part: string) => {
+    const tokens = part.split(" ");
+    return tokens.map((tok, idx) => {
+      const color = RESOURCE_COLORS[tok];
+      return color ? (
+        <span key={idx} style={{ color, fontWeight: 700 }}>
+          {tok}{idx < tokens.length - 1 ? " " : ""}
+        </span>
+      ) : (
+        <span key={idx}>{tok}{idx < tokens.length - 1 ? " " : ""}</span>
+      );
+    });
+  };
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <span>{colorPart(parts[0])}</span>
+      <span style={{ color: "#8b949e" }}>→</span>
+      <span>{colorPart(parts[1])}</span>
+    </span>
+  );
+}
+
 function PlayButtons() {
   const { gameId } = useParams();
   if (!gameId) {
@@ -848,7 +881,7 @@ function OptionsButton({
                       }
                       disabled={item.disabled}
                     >
-                      {item.label}
+                      {colorizeTradeLabel(item.label)}
                     </MenuItem>
                   ))}
                 </MenuList>

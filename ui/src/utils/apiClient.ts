@@ -54,6 +54,7 @@ type CreateGameOptions = {
   /** false: seats follow `players` (Player 1 places first and starts). */
   randomSeats?: boolean;
   seeds?: GameSeeds;
+  humanName?: string;
 };
 
 /** The players this server can seat. Replaces a hardcoded list in the UI. */
@@ -71,6 +72,7 @@ export async function createGame({
   balancedDice = true,
   randomSeats = false,
   seeds = {},
+  humanName,
 }: CreateGameOptions) {
   // Only seeds that were given: a missing one lets the server choose (its
   // configured default, else random).
@@ -89,6 +91,7 @@ export async function createGame({
     friendly_robber: friendlyRobber,
     balanced_dice: balancedDice,
     random_seats: randomSeats,
+    human_name: humanName?.trim() || undefined,
     ...seedFields,
   });
   return response.data.game_id;
