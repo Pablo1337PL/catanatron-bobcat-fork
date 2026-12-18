@@ -5,12 +5,12 @@
 
 const SHOW_LABELS_KEY = "catanatron.showTileLabels";
 
-/** Whether the board shows the tile letters A-S; on unless turned off. */
+/** Whether the board shows the tile letters A-S; off unless turned on. */
 export function loadShowLabels(): boolean {
   try {
-    return window.localStorage.getItem(SHOW_LABELS_KEY) !== "false";
+    return window.localStorage.getItem(SHOW_LABELS_KEY) === "true";
   } catch {
-    return true;
+    return false;
   }
 }
 

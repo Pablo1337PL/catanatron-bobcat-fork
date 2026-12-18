@@ -287,6 +287,14 @@ function PlayButtons() {
   const setIsMovingRobber = useCallback(() => {
     dispatch({ type: ACTIONS.SET_IS_MOVING_ROBBER });
   }, [dispatch]);
+
+  useEffect(() => {
+    if (isMoveRobber) {
+      dispatch({ type: ACTIONS.SET_IS_MOVING_ROBBER });
+    }
+  }, [isMoveRobber, dispatch]);
+
+
   const rollAction = carryOutAction([humanColor, "ROLL", null]);
   const endTurnAction = carryOutAction([humanColor, "END_TURN", null]);
   return (
@@ -410,6 +418,7 @@ export default function ActionsToolbar({
     (gameState.player_names?.[latestRoll.color as "RED" | "BLUE"] ??
       latestRoll.color);
 
+  const [showCosts, setShowCosts] = React.useState(true);
   const botsTurn = state.viewedState === null && gameState.bot_colors.includes(gameState.current_color);
   const humanColor = getHumanColor(gameState);
   return (
@@ -420,12 +429,47 @@ export default function ActionsToolbar({
             <ChevronLeftIcon />
           </Button>
         </Hidden>
-        {humanColor && (
-          <ResourceCards
-            playerState={gameState.player_state}
-            playerKey={playerKey(gameState, humanColor)}
-          />
-        )}
+        {humanColor && (() => {
+          const hk = playerKey(gameState, humanColor);
+          const total =
+            (Number(gameState.player_state[`${hk}_WOOD_IN_HAND`]) || 0) +
+            (Number(gameState.player_state[`${hk}_BRICK_IN_HAND`]) || 0) +
+            (Number(gameState.player_state[`${hk}_SHEEP_IN_HAND`]) || 0) +
+            (Number(gameState.player_state[`${hk}_WHEAT_IN_HAND`]) || 0) +
+            (Number(gameState.player_state[`${hk}_ORE_IN_HAND`]) || 0);
+          const over = total > 9;
+          return (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <ResourceCards
+                playerState={gameState.player_state}
+                playerKey={hk}
+              />
+              <span
+                title={
+                  over
+                    ? "Over 9-card discard limit! (1v1)"
+                    : "Total resource cards in hand"
+                }
+                style={{
+                  padding: "3px 8px",
+                  borderRadius: "6px",
+                  fontSize: "0.8rem",
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  background: over
+                    ? "rgba(211, 47, 47, 0.9)"
+                    : "rgba(255, 255, 255, 0.12)",
+                  color: over ? "#ffffff" : "#e0e0e0",
+                  border: over
+                    ? "1px solid #ff8a80"
+                    : "1px solid rgba(255, 255, 255, 0.2)",
+                }}
+              >
+                {total} cards{over ? " !" : ""}
+              </span>
+            </div>
+          );
+        })()}
         <Hidden breakpoint={{ size: "lg", direction: "up" }}>
           <Button
             className="open-drawer-btn"
@@ -437,7 +481,196 @@ export default function ActionsToolbar({
         </Hidden>
       </div>
       <div className="actions-toolbar">
-        {!(botsTurn || gameState.winning_color) && !replayMode && (
+        {!replayMode && !gameState.winning_color && state.viewedState === null && (
+          <div
+            style={{
+              position: "fixed",
+              right: "16px",
+              bottom: "76px",
+              zIndex: 1300,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: "4px",
+            }}
+          >
+            {showCosts ? (
+              <div
+                style={{
+                  width: "215px",
+                  padding: "8px 10px",
+                  borderRadius: "8px",
+                  background: "#f4ecda",
+                  border: "5px solid #e0a84b",
+                  boxShadow: "0 4px 14px rgba(0, 0, 0, 0.45)",
+                  color: "#1f3240",
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                  fontSize: "0.74rem",
+                  lineHeight: 1.25,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    borderBottom: "2px solid #c5b48e",
+                    paddingBottom: "3px",
+                    marginBottom: "5px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 800,
+                      fontSize: "0.82rem",
+                      letterSpacing: "0.4px",
+                      color: "#1b3a4b",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    BUILDING COSTS
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCosts(false)}
+                    title="Zwiń cennik"
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      boxShadow: "none",
+                      color: "#5d4037",
+                      fontWeight: 900,
+                      fontSize: "1.1rem",
+                      lineHeight: 1,
+                      cursor: "pointer",
+                      padding: "0 4px",
+                      margin: 0,
+                      minWidth: 0,
+                      width: "auto",
+                      height: "auto",
+                      minHeight: 0,
+                      flexShrink: 0,
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+                {[
+                  {
+                    name: "Road",
+                    vp: "= 0 VPs",
+                    cost: [
+                      { bg: "#2e7d32", label: "W" },
+                      { bg: "#c62828", label: "B" },
+                    ],
+                  },
+                  {
+                    name: "Settlement",
+                    vp: "= 1 VP",
+                    cost: [
+                      { bg: "#2e7d32", label: "W" },
+                      { bg: "#c62828", label: "B" },
+                      { bg: "#f9a825", label: "Wh" },
+                      { bg: "#7cb342", label: "S" },
+                    ],
+                  },
+                  {
+                    name: "City",
+                    vp: "= 2 VPs",
+                    cost: [
+                      { bg: "#f9a825", label: "Wh" },
+                      { bg: "#f9a825", label: "Wh" },
+                      { bg: "#607d8b", label: "O" },
+                      { bg: "#607d8b", label: "O" },
+                      { bg: "#607d8b", label: "O" },
+                    ],
+                  },
+                  {
+                    name: "Dev Card",
+                    vp: "= ? VPs",
+                    cost: [
+                      { bg: "#f9a825", label: "Wh" },
+                      { bg: "#7cb342", label: "S" },
+                      { bg: "#607d8b", label: "O" },
+                    ],
+                  },
+                ].map((row, idx) => (
+                  <div
+                    key={row.name}
+                    style={{
+                      borderBottom: idx < 3 ? "1px solid #d5c7a8" : "none",
+                      padding: "3px 0",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "baseline",
+                      }}
+                    >
+                      <span style={{ fontWeight: 700, fontSize: "0.78rem" }}>
+                        {row.name}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.66rem",
+                          fontWeight: 700,
+                          color: "#344955",
+                        }}
+                      >
+                        {row.vp}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: "3px", marginTop: "2px" }}>
+                      {row.cost.map((c, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: "20px",
+                            height: "15px",
+                            borderRadius: "3px",
+                            background: c.bg,
+                            color: "#ffffff",
+                            fontFamily: "Arial, sans-serif",
+                            fontSize: "0.58rem",
+                            fontWeight: 800,
+                            border: "1px solid rgba(0,0,0,0.25)",
+                          }}
+                        >
+                          {c.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowCosts(true)}
+                style={{
+                  padding: "5px 10px",
+                  borderRadius: "6px",
+                  background: "#f4ecda",
+                  border: "2px solid #e0a84b",
+                  color: "#1b3a4b",
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                  fontWeight: 800,
+                  fontSize: "0.75rem",
+                  cursor: "pointer",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.35)",
+                }}
+              >
+                Costs ▲
+              </button>
+            )}
+          </div>
+        )}
+      {!(botsTurn || gameState.winning_color) && !replayMode && (
           <PlayButtons />
         )}
         {(botsTurn || gameState.winning_color) && (

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <circle cx="60" cy="60" r="54" fill="#1b5e8a" stroke="#ffd54f" stroke-width="7"/>
-  <circle cx="60" cy="60" r="45" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5,4"/>
-  
-  <polygon points="60,28 60,58 84,58" fill="#ffffff"/>
-  <polygon points="56,33 56,58 37,58" fill="#dbeeff"/>
-  <path d="M34,60 H86 L78,66 H42 Z" fill="#d99b52"/>
+  <circle cx="60" cy="60" r="54" fill="#f5eedc" stroke="#d49b27" stroke-width="8"/>
+  <circle cx="60" cy="60" r="45" fill="none" stroke="#8c6d3f" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5,4"/>
 
-  <rect x="26" y="68" width="68" height="28" rx="10" fill="#102538" stroke="#ffd54f" stroke-width="2.5"/>
-  <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="21" fill="#ffffff">3:1</text>
-  <text x="60" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11" fill="#ffffff" letter-spacing="0.8">ANY</text>
+  <polygon points="60,26 60,57 85,57" fill="#ffffff" stroke="#5c4727" stroke-width="2"/>
+  <polygon points="56,31 56,57 35,57" fill="#e8e0cc" stroke="#5c4727" stroke-width="2"/>
+  <path d="M32,59 H88 L79,67 H41 Z" fill="#8d5a2b"/>
+
+  <rect x="20" y="69" width="80" height="32" rx="11" fill="#1c2d3f" stroke="#d49b27" stroke-width="3"/>
+  <text x="60" y="93" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="26" fill="#ffffff">3:1</text>
+  <text x="60" y="23" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" fill="#4e3818" letter-spacing="0.8">ANY</text>
 </svg>

@@ -194,8 +194,12 @@
 }
 
 .edge .pulse {
-  width: 90%;
-  height: 90%;
+  width: 100%;
+  height: 190%;
+  border-radius: 6px;
+  background: rgba(255, 213, 79, 0.35);
+  border: 3px solid #ffd54f;
+  box-shadow: 0 0 14px 5px rgba(255, 213, 79, 0.85);
 }
 
 .node .pulse {

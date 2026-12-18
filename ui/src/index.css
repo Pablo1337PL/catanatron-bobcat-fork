@@ -88,10 +88,11 @@ main > .logo {
 }
 
 .toolbar-dice {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: static;
+  transform: none;
+  order: -1;
+  flex-shrink: 0;
+  margin-right: 8px;
   z-index: 20;
   display: inline-flex;
   align-items: center;
@@ -108,11 +109,7 @@ main > .logo {
   pointer-events: none;
 }
 
-@media (min-width: 960px) {
-  .toolbar-dice {
-    left: 296px;
-  }
-}
+
 
 .toolbar-dice.is-hot {
   border-color: #ff6b6b;
@@ -162,4 +159,31 @@ main > .logo {
   color: rgba(255, 255, 255, 0.38) !important;
   background-color: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Narrow window toolbar fix */
+.actions-toolbar {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media (max-width: 1100px) {
+  .toolbar-dice {
+    height: 40px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+    gap: 4px;
+    margin-right: 4px;
+  }
+
+  .toolbar-dice .die-face {
+    width: 22px;
+    height: 22px;
+    font-size: 0.85rem;
+  }
+
+  .toolbar-dice .dice-sum {
+    font-size: 0.85rem;
+  }
 }

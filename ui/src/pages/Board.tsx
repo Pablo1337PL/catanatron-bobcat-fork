@@ -70,8 +70,8 @@ export default function Board({
   highlight = NO_PLACES,
 }: BoardProps) {
   // TODO: Keep in sync with CSS
-  const containerHeight = height - 144 - 38 - 40;
-  const containerWidth = isMobile ? width - 280 : width;
+  const containerHeight = Math.max(height - 144 - 38 - 64, 240);
+  const containerWidth = Math.max(isMobile ? width - 380 : width - 24, 260);
   const center: [number, number] = [containerWidth / 2, containerHeight / 2];
   const size = computeDefaultSize(containerWidth, containerHeight);
   if (!size) {
